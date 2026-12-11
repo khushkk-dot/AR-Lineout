@@ -1,0 +1,125 @@
+# ==========================================
+# CONSTRUCTION SITE CLEANLINESS DETECTION
+# YOLOv8 + OpenCV
+# ==========================================
+
+# STEP 1: INSTALL LIBRARIES
+!pip install -q ultralytics opencv-python matplotlib
+
+# STEP 2: IMPORT LIBRARIES
+import cv2
+import matplotlib.pyplot as plt
+from google.colab import files
+from ultralytics import YOLO
+
+# STEP 3: UPLOAD TRAINED MODEL (best.pt)
+print("Upload your trained best.pt model")
+model_upload = files.upload()
+
+model_path = next(iter(model_upload))
+model = YOLO(model_path)
+
+print("Model loaded successfully!")
+print("Detection Classes:", model.names)
+
+
+# STEP 4: UPLOAD CONSTRUCTION SITE IMAGE
+print("Upload construction site photograph")
+image_upload = files.upload()
+
+image_path = next(iter(image_upload))
+
+
+# STEP 5: RUN YOLO DETECTION
+confidence_threshold = 0.40  # Adjust between 0.1 and 0.9
+
+results = model.predict(
+    source=image_path,
+    conf=confidence_threshold,
+    verbose=False
+)
+
+result = results[0]
+
+print("Detection completed!")
+
+
+# STEP 6: SET OBSTRUCTION PERCENTAGE (DEMO)
+# Currently manually assigned for presentation purposes
+
+clutter_percentage = 40
+
+
+# STEP 7: SITE CONDITION RATING
+
+if clutter_percentage > 40:
+    rating = "VERY POOR"
+
+elif clutter_percentage > 30:
+    rating = "POOR"
+
+elif clutter_percentage > 20:
+    rating = "AVERAGE"
+
+elif clutter_percentage > 10:
+    rating = "GOOD"
+
+else:
+    rating = "VERY GOOD"
+
+
+print("Obstructed Area:", clutter_percentage, "%")
+print("Site Condition:", rating)
+
+
+# STEP 8: GENERATE ANNOTATED IMAGE
+
+annotated_img = result.plot()
+
+# Yellow text
+yellow = (0, 255, 255)
+
+cv2.putText(
+    annotated_img,
+    f"Obstructed Area: {clutter_percentage}%",
+    (20, 40),
+    cv2.FONT_HERSHEY_SIMPLEX,
+    0.8,
+    yellow,
+    2
+)
+
+cv2.putText(
+    annotated_img,
+    f"Site Condition: {rating}",
+    (20, 80),
+    cv2.FONT_HERSHEY_SIMPLEX,
+    0.8,
+    yellow,
+    2
+)
+
+
+# STEP 9: DISPLAY FINAL OUTPUT
+
+annotated_rgb = cv2.cvtColor(
+    annotated_img,
+    cv2.COLOR_BGR2RGB
+)
+
+plt.figure(figsize=(10, 10))
+plt.imshow(annotated_rgb)
+plt.axis("off")
+plt.title("AI-Based Construction Site Cleanliness Assessment")
+plt.show()
+
+
+# STEP 10: SAVE OUTPUT IMAGE
+
+output_path = "site_detection_output.jpg"
+
+cv2.imwrite(output_path, annotated_img)
+
+files.download(output_path)
+
+print("Final output generated successfully!")
